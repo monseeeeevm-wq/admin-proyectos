@@ -1,0 +1,48 @@
+pipeline {
+    agent any
+
+    options {
+        timeout(time: 15, unit: 'MINUTES')
+        disableConcurrentBuilds()
+    }
+
+    environment {
+        // La contrasena sale de la credencial de Jenkins y se muestra como **** en el log
+        PGPASSWORD = credentials('db-password')
+        PGHOST     = 'localhost'
+        PGPORT     = '5433'
+        PGUSER     = 'postgres'
+        PGDATABASE = 'dbgestor'
+    }
+
+    stages {
+        stage('Versiones') {
+            steps {
+                bat 'psql --version'
+                bat 'python --version'
+            }
+        }
+
+        stage('Analisis estatico del SQL (SQLFluff)') {
+            steps {
+                bat 'python -m pip install --quiet --upgrade sqlfluff'
+                bat 'python -m sqlfluff version'
+                // Falla el pipeline si los scripts de la carpeta database tienen errores de sintaxis o de estilo
+                bat 'python -m sqlfluff lint database'
+            }
+        }
+
+        stage('Conexion a PostgreSQL') {
+            steps {
+                bat 'psql -c "SELECT version();"'
+            }
+        }
+
+        stage('Validar esquema de dbgestor') {
+            steps {
+                // ON_ERROR_STOP hace que psql termine con error si falta una tabla, columna o llave primaria
+                bat 'psql -v ON_ERROR_STOP=1 -f database\\validar_esquema.sql'
+            }
+        }
+    }
+}
