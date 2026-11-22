@@ -1,0 +1,54 @@
+# Despliegue de la aplicacion: PostgreSQL + Gestor (API) + Cliente (web).
+# Uso:  docker compose up -d --build     (requiere el archivo .env con DB_PASSWORD)
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: ejercicio5-postgres
+    environment:
+      POSTGRES_DB: dbgestor
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Falta DB_PASSWORD en el archivo .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d dbgestor"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+  gestor:
+    build: ./Ejercicio5MyAPIGestor
+    image: ejercicio5/gestor:1.0
+    container_name: ejercicio5-gestor
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/dbgestor?stringtype=unspecified
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "8081:8081"
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z localhost 8081"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+    restart: unless-stopped
+
+  cliente:
+    build: ./Ejercicio5Cliente
+    image: ejercicio5/cliente:1.0
+    container_name: ejercicio5-cliente
+    environment:
+      GESTOR_URL: http://gestor:8081
+    depends_on:
+      gestor:
+        condition: service_healthy
+    ports:
+      - "9080:9080"
+    restart: unless-stopped
+
+volumes:
+  pgdata:
