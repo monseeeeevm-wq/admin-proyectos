@@ -1,0 +1,61 @@
+databases:
+  - name: dbgestor
+    plan: free
+    postgresMajorVersion: "17"
+    region: oregon
+    ipAllowList:
+      - source: 0.0.0.0/0
+        description: acceso general (proyecto academico)
+
+services:
+  - type: web
+    name: gestor-api
+    runtime: docker
+    plan: free
+    region: oregon
+    branch: feature/upgrade-java21
+    rootDir: Ejercicio5MyAPIGestor
+    dockerfilePath: ./Dockerfile
+    autoDeploy: true
+    envVars:
+      - key: DB_HOST
+        fromDatabase:
+          name: dbgestor
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: dbgestor
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: dbgestor
+          property: database
+      - key: DB_USER
+        fromDatabase:
+          name: dbgestor
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: dbgestor
+          property: password
+      - key: PORT
+        value: "8081"
+      - key: JAVA_TOOL_OPTIONS
+        value: "-Xmx300m"
+
+  - type: web
+    name: cliente-web
+    runtime: docker
+    plan: free
+    region: oregon
+    branch: feature/upgrade-java21
+    rootDir: Ejercicio5Cliente
+    dockerfilePath: ./Dockerfile
+    autoDeploy: true
+    envVars:
+      - key: GESTOR_URL
+        sync: false
+      - key: PORT
+        value: "9080"
+      - key: JAVA_TOOL_OPTIONS
+        value: "-Xmx300m"
