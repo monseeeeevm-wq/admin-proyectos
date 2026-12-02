@@ -166,9 +166,9 @@ public class GestorController {
 	@PostMapping("/verificarLogin")
 	public ResponseEntity<Usuario> verificarUsuario(@RequestBody Usuario paramUser) {
 		String urlservicebd = GESTOR_URL + "/getUsuarioLogin";
-		RestTemplate  template = new RestTemplate();
-		return template.postForEntity(urlservicebd,paramUser,Usuario.class);
-
+		RestTemplate template = new RestTemplate();
+		ResponseEntity<Usuario> respuesta = template.postForEntity(urlservicebd, paramUser, Usuario.class);
+		return ResponseEntity.status(respuesta.getStatusCode()).body(respuesta.getBody());
 	}
 	
 	
@@ -291,14 +291,16 @@ public class GestorController {
 	public ResponseEntity<Integer> verificarTarea(@RequestBody Tareas paramName){
 		String urlservicebd = URL_ADD_TAREAS;
 		RestTemplate template = new RestTemplate();
-		return template.postForEntity(urlservicebd, paramName, Integer.class);
+		ResponseEntity<Integer> respuesta = template.postForEntity(urlservicebd, paramName, Integer.class);
+		return ResponseEntity.status(respuesta.getStatusCode()).body(respuesta.getBody());
 	}
 	
 	@PostMapping("/cambiosTareas")
 	public ResponseEntity<Integer> cambiosTareas(@RequestBody Tareas paramDatos){
 		String urlservicebd = URL_ADD_TAREAS;
 		RestTemplate template = new RestTemplate();
-		return template.postForEntity(urlservicebd, paramDatos, Integer.class);
+		ResponseEntity<Integer> respuesta = template.postForEntity(urlservicebd, paramDatos, Integer.class);
+		return ResponseEntity.status(respuesta.getStatusCode()).body(respuesta.getBody());
 	}
 	
 	@PostMapping("/consultarTareas")
